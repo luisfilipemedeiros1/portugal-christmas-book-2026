@@ -9,7 +9,7 @@ TITLE = "Christmas in Portugal"
 DATES = "14 to 22 December 2026"
 FOR = "For Liana and Shelly"
 FROM = "With love from Stephen and Luís"
-COVER_IMG = "lights"
+COVER_IMG = "cover_chiado"
 COVER_SUB = "Old streets and river light at Christmastime, written for the two of you."
 BACK_IMG = "ribeira"
 
