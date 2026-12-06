@@ -85,9 +85,19 @@ dict(
             text="At Christmas the Rossio's fountains are ringed with light, and somewhere nearby the city usually plants a giant bauble you can walk right into. Behind the square, Rossio station hides its platforms behind two carved horseshoe doors. On Wednesday morning one of its trains will carry you up to Sintra.",
             insets=[("bauble", "A bauble big enough to walk through."), ("rossio_station", "Rossio station, all carved stone and horseshoe arches."), ("ginja_bar", "A Ginjinha, the tiny cherry-liqueur bar just off the Rossio.")],
         )),
+        ("hero", dict(
+            img="xmas_rossio_tree", label="Natal em Lisboa", title="A tree made of light",
+            text="Lisbon does Christmas in the open air. The tree in the Rossio is a tall cone of white bulbs wound around a frame, set right beside the column of King Pedro IV, and children run circles around it while their parents stand with roasted chestnuts in paper cones. All down the Baixa the shopfronts compete, and some whole buildings are wrapped in light from the pavement to the roof.",
+            insets=[("xmas_bauble_red", "The red bauble, with the crowd walking through it."), ("xmas_blue_building", "A corner of the Baixa dressed in blue and white."), ("xmas_lisboa_letters", "Lisboa, spelled out in lights.")],
+        )),
+        ("mosaic", dict(
+            label="Boas Festas", title="Lisbon in December",
+            intro="Look up as you walk. Garlands, stars and ribbons of light hang over almost every street between the Rossio and the river.",
+            items=[("xmas_rossio_theatre", "The Rossio tree, with the National Theater lit red behind it."), ("xmas_star_garland", "A ribbon of stars over a Baixa street."), ("xmas_comercio_arch", "The arch and the great tree on a bright winter afternoon."), ("xmas_boas_festas", "Boas Festas at the Marquês de Pombal roundabout.")],
+        )),
         ("story", dict(
             img="arch", cap="The triumphal arch at the foot of Rua Augusta.", title="Through the arch to the river",
-            inset=("tree_day", "The Christmas tree, seen through the arch."),
+            inset=("xmas_comercio_day", "The Christmas tree in the palace yard, on a blue December day."),
             paras=[
                 "From the Rossio, Rua Augusta runs dead straight to the water, a street so orderly it feels almost un-Portuguese. There is a reason for that, and you will hear it on your last day: after the earthquake of 1755 this whole district was redrawn with a ruler.",
                 "At the bottom stands the arch, planned during the rebuilding and only finished in 1875. Glory sits on top, crowning Valor and Genius. Walk under it and the city falls away into the Praça do Comércio, a great yellow square with one side open to the Tagus. Lisboetas still call it the Terreiro do Paço, the palace yard, after the royal palace the earthquake took.",
@@ -464,6 +474,11 @@ dict(
         ("mosaic", dict(
             label="Along the quay", title="An afternoon in Gaia",
             items=[("gaia", "Porto and Gaia face each other across the Douro."), ("gaia_cable", "The cable car over the lodge roofs."), ("rabelo", "Rabelo boats at the Gaia quay."), ("wow", "A cellar door in Vila Nova de Gaia.")],
+        )),
+        ("hero", dict(
+            img="xmas_gaia_sunset", label="Christmas on the Douro", title="Boas festas from Gaia",
+            text="In December, Gaia hangs its own greeting under the iron arch of the bridge, and a tree of lights stands on the riverside terrace. Come out of the lodges at the end of the afternoon and the sky over the Douro can turn the color of a ruby port, with Porto's lights coming on one by one across the water.",
+            insets=[("xmas_gaia_festas", "Gaia Boas Festas, beneath the Dom Luís I bridge."), ("xmas_gaia_river", "A winter sunset over the river and the lodge roofs.")],
         )),
         ("timeline", None),
         ("qimg", dict(img="rabelo_sail_old", text="The wine is born in the Douro, and it grows old in Gaia.", who="")),
