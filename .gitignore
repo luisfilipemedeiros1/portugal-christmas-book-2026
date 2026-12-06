@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.dl
+copy.txt
+tools/__pycache__/
+memories/**/*.heic
+img/afonso.jpg
+img/cedro.jpg
+img/cristal.jpg
+tools/fetch_list.py
