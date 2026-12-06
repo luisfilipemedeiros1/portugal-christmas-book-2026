@@ -87,6 +87,40 @@ def p_sources(ch):
     rows = "".join(f'<p><a href="{esc(u)}" target="_blank" rel="noopener">{esc(t)}</a></p>' for t, u in ch["sources"])
     return rows
 
+# ---------------------------------------------------------------- second-pass page kinds
+def inset(key, text, extra=""):
+    return f'<div class="inset {extra}">{img(key, "")}<span>{esc(text)}</span></div>'
+
+def p_spread(key, text):
+    return [page(f'<div class="bleed L">{img(key, "")}</div>', "img bleedp", False),
+            page(f'<div class="bleed R">{img(key, "")}</div>{cap(esc(text), key)}', "img bleedp", False)]
+
+def p_hero(d):
+    ins = d.get("insets", [])
+    cls = "ins" + (" row" if d.get("row") else "") + (" two" if len(ins) == 2 else "")
+    ih = f'<div class="{cls}">' + "".join(inset(k, t) for k, t in ins) + "</div>" if ins else ""
+    lab = f'<p class="label">{esc(d["label"])}</p>' if d.get("label") else ""
+    return page(f'{img(d["img"])}<div class="veil"></div>{ih}<div class="panel">{lab}<h3>{esc(d["title"])}</h3><p>{d["text"]}</p><span class="cr">{credit(d["img"])}</span></div>', "img hero", False)
+
+def p_story2(d):
+    body = "".join(f"<p>{t}</p>" for t in d["paras"])
+    fl = inset(*d["inset"], extra="fl") if d.get("inset") else ""
+    return page(f'<div class="topimg">{img(d["img"])}{cap(esc(d["cap"]), d["img"])}</div><div class="pg-pad under prose">{fl}<p class="label">{esc(d.get("label", "The story"))}</p><h3>{esc(d["title"])}</h3>{body}</div>', "paper story2")
+
+def p_mosaic(d):
+    items = "".join(inset(k, t) for k, t in d["items"])
+    intro = f'<p class="mos-intro">{d["intro"]}</p>' if d.get("intro") else ""
+    big = " big" if len(d["items"]) == 3 else ""
+    return page(f'<div class="pg-pad"><p class="label">{esc(d.get("label", "Along the way"))}</p><h3>{esc(d["title"])}</h3>{intro}<div class="mosaic{big}">{items}</div></div>')
+
+def p_qimg(d):
+    w = f'<p class="who">{esc(d["who"])}</p>' if d.get("who") else ""
+    return page(f'{img(d["img"])}<div class="veil"></div><div class="q"><div class="orn">✦</div><p>{esc(d["text"])}</p>{w}</div>', "img qimg", False)
+
+def p_tl2(ch):
+    rows = "".join(f'<div><b>{esc(y)}</b><span>{esc(t)}</span></div>' for y, t in ch["timeline"])
+    return page(f'<div class="pg-pad tlp"><p class="label">Through the years</p><h3>{esc(ch.get("tl_title", ch["title"]))}</h3><div class="tl">{rows}</div></div>')
+
 # ---------------------------------------------------------------- maps and diagrams
 PT = [(42.15,-8.20),(41.95,-8.13),(41.82,-7.88),(41.87,-7.60),(41.98,-7.20),(41.95,-6.90),(41.97,-6.55),(41.67,-6.20),
       (41.57,-6.30),(41.30,-6.48),(41.03,-6.93),(40.90,-6.80),(40.45,-6.85),(40.25,-6.95),(40.02,-7.02),(39.66,-7.53),
@@ -215,23 +249,23 @@ def build_pages():
     P.append({"html": "TOC", "cls": "paper", "num": False})
     P.append(p_map())
     P.extend(p_timeline900())
-    x = C.CHRISTMAS
-    P.append(p_topimg(x["img"], x["cap"], "Before we start", x["title"], "".join(f"<p>{t}</p>" for t in x["paras"])))
+    for kind, d in C.INTRO_PAGES:
+        P.append(p_story2(d) if kind == "story" else p_hero(d) if kind == "hero" else p_mosaic(d))
     for ch in C.CHAPTERS:
         right()
         toc.append((ch["n"], ch["title"], ch["day"], len(P)))
         P.append(p_opener(ch))
-        left(); P.append(p_full(ch["hero"], ch["hero_cap"])); P.append(p_story(ch))
-        P.append(p_topimg(ch["story_img"], ch["story_cap"], "Timeline", f'{ch["title"].split(",")[0]} through the years',
-                          '<div class="tl">' + "".join(f'<div><b>{esc(y)}</b><span>{esc(t)}</span></div>' for y, t in ch["timeline"][:4]) + "</div>")
-                 if len(ch["timeline"]) <= 4 else p_full(ch["story_img"], ch["story_cap"]))
-        if len(ch["timeline"]) > 4: P.append(p_timeline(ch))
-        P.append(p_facts(ch))
-        if ch["id"] in DIAGRAMS: P.append(p_diagram(ch["id"]))
-        P.append(p_pull(*ch["quote"]))
-        gal = ch["gallery"] + ch.get("extra_imgs", [])
-        if len(gal) % 2 == 1 and len(P) % 2 == 0: P.append(p_filler())
-        for k, t in gal: P.append(p_full(k, t))
+        for kind, d in ch["pages"]:
+            if kind == "spread": left(); P.extend(p_spread(*d))
+            elif kind == "hero": P.append(p_hero(d))
+            elif kind == "story": P.append(p_story2(d))
+            elif kind == "mosaic": P.append(p_mosaic(d))
+            elif kind == "qimg": P.append(p_qimg(d))
+            elif kind == "quote": P.append(p_pull(*d))
+            elif kind == "full": P.append(p_full(*d))
+            elif kind == "timeline": P.append(p_tl2(ch))
+            elif kind == "diagram": P.append(p_diagram(ch["id"]))
+            else: sys.exit("unknown page kind " + kind)
     # memories section
     right()
     toc.append(("♥", "Our memories", "After the trip", len(P)))
@@ -240,8 +274,8 @@ def build_pages():
     for ch in C.CHAPTERS: P.extend(p_memories(ch))
     # sources and credits
     toc.append(("i", "Sources and picture credits", "", len(P)))
-    for i in range(0, len(C.CHAPTERS), 4):
-        src = "".join(f'<h4>{esc(ch["n"])}. {esc(ch["title"])}</h4>{p_sources(ch)}' for ch in C.CHAPTERS[i:i+4])
+    for i in range(0, len(C.CHAPTERS), 3):
+        src = "".join(f'<h4>{esc(ch["n"])}. {esc(ch["title"])}</h4>{p_sources(ch)}' for ch in C.CHAPTERS[i:i+3])
         P.append(page(f'<div class="pg-pad srcl credits"><p class="label">Sources</p><h3>{"Where the facts come from" if i == 0 else "Sources, continued"}</h3>{src}</div>'))
     lines = []
     for k in USED + [k for k in ("lights",) if k not in USED]:
@@ -252,7 +286,7 @@ def build_pages():
     per = 22
     for i in range(0, len(lines), per):
         P.append(page(f'<div class="pg-pad credits"><p class="label">Picture credits</p><h3>{"Photographs" if i == 0 else "Photographs, continued"}</h3>'
-                      f'<p>All pictures come from Wikimedia Commons under the licenses shown. The Battle of Buçaco print, the earthquake engraving and the Pombal portrait are historic works.</p>{"".join(lines[i:i+per])}</div>'))
+                      f'<p>Every photograph comes from Wikimedia Commons and is used under the license shown. The Battle of Buçaco print, the earthquake engraving and the Pombal portrait are historic works.</p>{"".join(lines[i:i+per])}</div>'))
     if len(P) % 2 == 0: P.append(p_filler())
     P.append(p_back())
     rows = "".join(f'<a class="toc" data-go="{i}"><span class="tn">{esc(n)}</span><span class="tt">{esc(t)}</span><span class="td">{esc(d)}</span><span class="tp">{i}</span></a>' for n, t, d, i in toc)
@@ -267,10 +301,18 @@ def page_html(p, i):
     return f'<div class="page {p["cls"]} {side}">{p["html"]}{num}</div>'
 
 def all_copy():
-    t = [C.COVER_SUB, *C.DEDICATION, *C.CHRISTMAS["paras"], *[x[1] for x in C.TIMELINE_900], *C.CLOSING]
-    for ch in C.CHAPTERS:
-        t += [ch["intro"], ch["story_title"], *ch["story"], *[x[1] for x in ch["timeline"]], *[x[1] for x in ch["facts"]], ch["quote"][0], ch["hero_cap"], ch["story_cap"], *[g[1] for g in ch["gallery"] + ch.get("extra_imgs", [])]]
+    def strs(o):
+        if isinstance(o, str): yield o
+        elif isinstance(o, (list, tuple)):
+            for x in o: yield from strs(x)
+        elif isinstance(o, dict):
+            for k, v in o.items():
+                if k not in ("img", "id", "sources", "n"): yield from strs(v)
+    keys = set(CREDITS)
+    t = [C.COVER_SUB, *C.DEDICATION, *strs(C.INTRO_PAGES), *[x[1] for x in C.TIMELINE_900], *C.CLOSING]
+    for ch in C.CHAPTERS: t += list(strs(ch))
     t += [v[1] for v in DIAGRAMS.values()]
+    t = [x for x in t if x not in keys and x not in ("spread", "hero", "story", "mosaic", "qimg", "quote", "full", "timeline", "diagram")]
     return "\n\n".join(re.sub(r"<[^>]+>", "", s) for s in t)
 
 def main():
